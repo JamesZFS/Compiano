@@ -1,0 +1,127 @@
+# Compiano
+
+A MIDI companion for a Casio CDP-S110 (and GM instruments generally). You state
+a chord with your left hand below the split; the app plays bass, comping,
+arpeggio and pad back to the piano in time, so you can improvise over it with
+your right.
+
+All sound comes from the instrument — the app synthesises nothing.
+
+See [REQUIREMENTS.md](REQUIREMENTS.md) for the full spec and the hardware
+findings behind it.
+
+## State
+
+| Phase | |
+|---|---|
+| 0 · Hardware probe | done — kept as a diagnostic tab |
+| 1 · Theory core | done |
+| 2 · Clock, scheduler, styles | done |
+| 3 · Local OFF and scale lock | done |
+| B · Melody harmonisation, call and response | not started |
+| C · Recording and MIDI export | not started |
+
+## Running
+
+```
+npm install
+npm run dev
+```
+
+- **On the Mac:** http://localhost:5173 in Chrome. Safari has no Web MIDI on any
+  platform and never will.
+- **On the iPad:** open **Web MIDI Browser** and go to
+  `http://<your-mac-lan-ip>:5173`, with both devices on the same network.
+
+```
+npm test     # 69 unit tests over the theory core and the engine
+npm run build
+```
+
+### Without the piano
+
+`http://localhost:5173/?mock` swaps in a fake device so the UI can be worked on
+with no hardware attached. Development builds only. From the console:
+
+```js
+__mock.press([36, 40, 43])   // hold C major in the trigger zone
+__mock.release()
+__mock.sent                  // every message the app has sent back
+```
+
+## Playing it
+
+1. Connect the piano, grant MIDI access, pick `CASIO USB-MIDI` for input and output.
+2. Choose a style and key.
+3. Play a chord **below the split** (C3 by default). The groove starts on it and
+   follows every chord you state after that.
+
+You do not have to state chords fully. A single note, a bare fifth, a fourth or
+a tritone are all read against the key — a lone A in C major is A minor, B and F
+together is G7. Fully voiced triads and sevenths are recognised in every
+inversion.
+
+### Starting and stopping
+
+**Stop** pauses the companion outright — the trigger zone stops being listened
+to, so playing down there will not quietly start it again. The button reads
+**Start** while paused; pressing it returns to listening, and the next chord you
+play begins the groove.
+
+While paused, trigger-zone keys sound normally in Local OFF rather than being
+suppressed.
+
+### Dynamics
+
+How hard you strike the chord sets how hard the accompaniment plays it. The
+**Dynamics** slider sets how far it follows — at zero every chord comes back at
+the same level, at higher settings playing the trigger softly brings the whole
+band down with you.
+
+### Tempo from playing
+
+**Measure tempo from playing** watches your note onsets and reads the pulse off
+them — four notes is enough, more is steadier. It discards a fumbled note rather
+than averaging it in, and folds the answer into a range you would count in, so
+sixteenths at 140 read as 140 rather than 280.
+
+### Other tabs
+
+The companion keeps running on the Devices and Probe tabs. A status bar there
+carries the current chord, bar and beat, and a stop control.
+
+### Local OFF
+
+Hold **FUNCTION** and press the **A6** key on the piano; a low beep means Local
+Control is off, and the piano now only sounds what the app sends it. Switch the
+app to Local OFF to match. This unlocks:
+
+- **Silent triggers** — the left-hand chord keys make no sound at all
+- **Scale lock** — notes outside the key are pulled to the nearest note inside it
+- **Your voice** — which of the ten tones your own playing comes back as. The
+  piano's panel tone has no effect on it, so pick it here deliberately
+- **Echo velocity** — the part that plays incoming MIDI does not answer velocity
+  the way the keybed does, so raise or lower this until striking a key feels
+  like it did with Local Control on
+
+Toggle Local Control back the same way when you finish, or the piano stays
+silent. Leaving the page while in Local OFF raises a confirmation for exactly
+this reason.
+
+The app cannot toggle Local Control for you — the instrument neither sends nor
+receives it over MIDI, and FUNCTION + A6 is a panel combination with no MIDI
+equivalent.
+
+## Layout
+
+```
+src/
+  theory/    notes, chords, scales, key inference, chord recognition
+  engine/    clock, chord timeline, voicing, arranger, scheduler
+  styles/    ballad, swing, blues shuffle — data, not code
+  input/     keyboard channel filter, split, gesture gathering, echo
+  midi/      device management, message codec, mock device
+  state/     settings and persistence
+  ui/        play view
+  probe/     Phase 0 diagnostics
+```
