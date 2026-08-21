@@ -5,26 +5,42 @@ export type ChordQuality =
   | 'maj7' | 'dom7' | 'min7' | 'm7b5' | 'dim7' | 'minMaj7' | 'maj6' | 'min6'
 
 /**
- * Semitones above the root. Order within each array does not matter; matching
- * compares sets.
+ * One tone of a chord: which generic scale step it occupies, and how many
+ * semitones above the root it sits.
+ *
+ * The step cannot be inferred from the semitones — six semitones is a
+ * diminished fifth in dim and m7♭5, occupying the fifth's step, but would be an
+ * augmented fourth elsewhere. Pairing them here makes them impossible to
+ * misalign.
  */
-export const CHORD_TEMPLATES: Record<ChordQuality, number[]> = {
-  power: [0, 7],
-  maj: [0, 4, 7],
-  min: [0, 3, 7],
-  dim: [0, 3, 6],
-  aug: [0, 4, 8],
-  sus2: [0, 2, 7],
-  sus4: [0, 5, 7],
-  maj7: [0, 4, 7, 11],
-  dom7: [0, 4, 7, 10],
-  min7: [0, 3, 7, 10],
-  m7b5: [0, 3, 6, 10],
-  dim7: [0, 3, 6, 9],
-  minMaj7: [0, 3, 7, 11],
-  maj6: [0, 4, 7, 9],
-  min6: [0, 3, 7, 9],
+export type ChordTone = readonly [step: number, semitones: number]
+
+/** Steps: 0 root, 1 second, 2 third, 3 fourth, 4 fifth, 5 sixth, 6 seventh. */
+export const CHORD_TONES: Record<ChordQuality, readonly ChordTone[]> = {
+  power:   [[0, 0], [4, 7]],
+  maj:     [[0, 0], [2, 4], [4, 7]],
+  min:     [[0, 0], [2, 3], [4, 7]],
+  dim:     [[0, 0], [2, 3], [4, 6]],
+  aug:     [[0, 0], [2, 4], [4, 8]],
+  sus2:    [[0, 0], [1, 2], [4, 7]],
+  sus4:    [[0, 0], [3, 5], [4, 7]],
+  maj7:    [[0, 0], [2, 4], [4, 7], [6, 11]],
+  dom7:    [[0, 0], [2, 4], [4, 7], [6, 10]],
+  min7:    [[0, 0], [2, 3], [4, 7], [6, 10]],
+  m7b5:    [[0, 0], [2, 3], [4, 6], [6, 10]],
+  dim7:    [[0, 0], [2, 3], [4, 6], [6, 9]],
+  minMaj7: [[0, 0], [2, 3], [4, 7], [6, 11]],
+  maj6:    [[0, 0], [2, 4], [4, 7], [5, 9]],
+  min6:    [[0, 0], [2, 3], [4, 7], [5, 9]],
 }
+
+/**
+ * Semitones above the root, derived from CHORD_TONES. Order does not matter;
+ * matching compares sets.
+ */
+export const CHORD_TEMPLATES = Object.fromEntries(
+  Object.entries(CHORD_TONES).map(([quality, tones]) => [quality, tones.map(([, s]) => s)]),
+) as Record<ChordQuality, number[]>
 
 const SUFFIX: Record<ChordQuality, string> = {
   maj: '', min: 'm', dim: 'dim', aug: 'aug', sus2: 'sus2', sus4: 'sus4', power: '5',

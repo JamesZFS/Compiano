@@ -91,3 +91,25 @@ describe('key inference', () => {
     expect(inferKey(new Array(12).fill(1)).score).toBeLessThan(0.5)
   })
 })
+
+describe('chord tone tables', () => {
+  it('derives the semitone templates from the paired table', async () => {
+    const { CHORD_TEMPLATES } = await import('./chords')
+    expect(CHORD_TEMPLATES).toEqual({
+      power: [0, 7], maj: [0, 4, 7], min: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8],
+      sus2: [0, 2, 7], sus4: [0, 5, 7], maj7: [0, 4, 7, 11], dom7: [0, 4, 7, 10],
+      min7: [0, 3, 7, 10], m7b5: [0, 3, 6, 10], dim7: [0, 3, 6, 9],
+      minMaj7: [0, 3, 7, 11], maj6: [0, 4, 7, 9], min6: [0, 3, 7, 9],
+    })
+  })
+
+  it('gives every quality a root and distinct ascending steps', async () => {
+    const { CHORD_TONES } = await import('./chords')
+    for (const [quality, tones] of Object.entries(CHORD_TONES)) {
+      const steps = tones.map(([step]) => step)
+      expect(steps[0], quality).toBe(0)
+      expect(new Set(steps).size, quality).toBe(steps.length)
+      expect([...steps].sort((a, b) => a - b), quality).toEqual(steps)
+    }
+  })
+})

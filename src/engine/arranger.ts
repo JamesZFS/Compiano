@@ -2,7 +2,7 @@ import type { ChordSymbol } from '../theory/chords'
 import type { Key } from '../theory/scales'
 import type { ChordTimeline } from './chordTimeline'
 import { patternBeats, swungPosition, type PatternTrack, type Style } from './patterns'
-import { chordTone, scaleTone, voiceChord } from './voicing'
+import { chordScaleTone, chordTone, voiceChord } from './voicing'
 
 export interface ScheduledNote {
   channel: number
@@ -112,7 +112,7 @@ export class Arranger {
     chord: ChordSymbol, key: Key, track: PatternTrack,
   ): number {
     const { pc, octaves } = event.step !== undefined
-      ? scaleTone(chord, key, event.step)
+      ? chordScaleTone(chord, key, event.step)
       : chordTone(chord, event.tone ?? 0)
     const root = lowestAbove(chord.root, track.low)
     const interval = (((pc - chord.root) % 12) + 12) % 12

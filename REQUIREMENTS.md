@@ -485,6 +485,30 @@ C-E-G-A is C6, the same pitches as A-C-E-G are Am7. The scoring weights in
 `detect.ts` are tuned against `detect.test.ts`; changing one in isolation
 quietly breaks a reading elsewhere.
 
+**The chord outranks the key when they disagree.** Pattern events reach passing
+notes with `step`, a scale step above the chord root — a walking bass needs
+notes the chord does not contain, so the key has to supply them. But the first
+implementation took *every* degree from the key, including ones the chord states
+itself. Any chord carrying a note outside the key was then contradicted by its
+own bass: C7 walking up to a B natural, A7 to a C natural against its own C
+sharp. That is every dominant seventh but V7, and every secondary dominant —
+which in blues and swing is most of them.
+
+The scale is now built from the chord first: where the chord defines a degree
+that tone wins, and the key only fills the steps left open. When the chord root
+is chromatic to the key, the key can say nothing useful about the steps above
+it and a major scale fills in instead. Which generic step each chord tone
+occupies is an explicit table in `chords.ts`, because it cannot be derived from
+interval size — six semitones is a diminished fifth in dim and m7♭5, sitting at
+the fifth's step, not the fourth's.
+
+**The key has one owner.** It is read by chord recognition, by scale lock, and
+by the arranger when it fills in passing notes. Those three consumers first
+held their own copies, synced by hand at the point the setting changed — which
+would have meant recognising chords in one key while walking the bass in
+another the moment someone added a second way to change it. They now share a
+single `MusicalContext` object.
+
 **Degrees are measured up from the chord root, not placed independently.**
 Placing each pitch class in the lowest octave of a track's register dropped the
 fifth *below* the root, turning the boogie figure into C2-G1-A1-G1. Every

@@ -36,6 +36,9 @@ export const DEGREE_WEIGHT: Record<Mode, number[]> = {
   minor: [1.0, 0.4, 0.7, 0.8, 0.85, 0.7, 0.6],
 }
 
+/** Semitone offsets of the major scale, used when the key gives no guidance. */
+export const MAJOR_STEPS = SCALE_STEPS.major
+
 export const keyPitchClasses = (key: Key): PitchClass[] =>
   SCALE_STEPS[key.mode].map((s) => mod12(key.root + s))
 

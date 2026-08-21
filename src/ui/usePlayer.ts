@@ -7,6 +7,7 @@ import { CC_VOLUME, controlChange, programChange } from '../midi/messages'
 import { TempoTap } from '../engine/tempoTap'
 import { dynamicsFactor } from '../engine/dynamics'
 import { subscribeMidi } from '../probe/useMidi'
+import type { MusicalContext } from '../state/context'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from '../state/settings'
 import { STYLES, styleById } from '../styles'
 import { formatChord, type ChordSymbol } from '../theory/chords'
@@ -14,8 +15,10 @@ import { preferFlats } from '../theory/scales'
 
 const settings = reactive<Settings>(loadSettings())
 
-const engine = new Engine(hub, styleById(settings.styleId))
-engine.key = settings.key
+/** The one copy of the key. Both the engine and the keyboard read from it. */
+const context: MusicalContext = { key: settings.key }
+
+const engine = new Engine(hub, styleById(settings.styleId), context)
 engine.quantise = settings.quantise
 engine.clock.setTempo(settings.bpm)
 for (const role of settings.mutedRoles) engine.muted.add(role as TrackRole)
@@ -44,13 +47,13 @@ const keyboard = new KeyboardInput(
     armed: true,
     channel: settings.keyboardChannel,
     splitPoint: settings.splitPoint,
-    key: settings.key,
     localMode: settings.localMode,
     scaleLock: settings.scaleLock,
     silentTriggers: settings.silentTriggers,
     echoVelocity: settings.echoVelocity,
     echoChannel: 1,
   },
+  context,
   {
     onChord: (chord, velocity) => {
       detected.value = chord
@@ -115,10 +118,7 @@ function update(patch: Partial<Settings>) {
     settings.bpm = style.defaultTempo
   }
   if (patch.bpm !== undefined) engine.setTempo(patch.bpm)
-  if (patch.key !== undefined) {
-    engine.key = patch.key
-    keyboard.options.key = patch.key
-  }
+  if (patch.key !== undefined) context.key = patch.key
   if (patch.quantise !== undefined) engine.quantise = patch.quantise
   if (patch.splitPoint !== undefined) keyboard.options.splitPoint = patch.splitPoint
   if (patch.scaleLock !== undefined) keyboard.options.scaleLock = patch.scaleLock

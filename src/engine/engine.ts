@@ -1,5 +1,5 @@
 import type { ChordSymbol } from '../theory/chords'
-import type { Key } from '../theory/scales'
+import type { MusicalContext } from '../state/context'
 import {
   CC_ALL_NOTES_OFF, CC_ALL_SOUND_OFF, CC_VOLUME,
   controlChange, noteOff, noteOn, programChange,
@@ -50,7 +50,7 @@ export class Engine {
   private arranger = new Arranger()
 
   style: Style
-  key: Key = { root: 0, mode: 'major' }
+  context: MusicalContext
   quantise: Quantise = 'beat'
   muted = new Set<TrackRole>()
 
@@ -60,9 +60,10 @@ export class Engine {
   private pending: ChordSymbol | null = null
   private listeners = new Set<() => void>()
 
-  constructor(sink: MidiSink, style: Style) {
+  constructor(sink: MidiSink, style: Style, context: MusicalContext) {
     this.sink = sink
     this.style = style
+    this.context = context
     this.clock.beatsPerBar = style.meter[0]
     this.clock.bpm = style.defaultTempo
   }
@@ -175,7 +176,7 @@ export class Engine {
     if (toBeat <= this.scheduledUntilBeat) return
 
     const notes = this.arranger.materialise(
-      this.style, this.key, this.timeline,
+      this.style, this.context.key, this.timeline,
       this.scheduledUntilBeat, toBeat,
       (role) => this.muted.has(role as TrackRole),
     )

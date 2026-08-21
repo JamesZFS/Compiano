@@ -26,8 +26,13 @@ export interface PatternEvent {
    */
   tone?: number
   /**
-   * Scale step above the chord root, in the current key — for passing and
-   * approach notes that are not chord tones. Used instead of `tone`.
+   * Scale step above the chord root — for the passing and approach notes a
+   * walking bass needs, which are by definition not chord tones. Used instead
+   * of `tone`.
+   *
+   * The scale is the chord's, not the key's: where the chord states a degree
+   * itself that tone wins, and the key only fills the steps left open. So step
+   * 6 over a C7 is B flat, not the B natural the key would offer.
    */
   step?: number
   /** Extra octaves, applied after placement. */

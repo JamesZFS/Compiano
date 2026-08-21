@@ -5,7 +5,7 @@ import { Arranger } from './arranger'
 import { ChordTimeline } from './chordTimeline'
 import { Clock } from './clock'
 import { patternBeats, swungPosition, type Style } from './patterns'
-import { chordTone, placePitchClass, scaleTone, voiceChord } from './voicing'
+import { chordScaleTone, chordTone, placePitchClass, voiceChord } from './voicing'
 import { ballad, bluesShuffle, swing } from '../styles'
 import { STYLES } from '../styles'
 
@@ -115,9 +115,41 @@ describe('voicing', () => {
   })
 
   it('walks scale steps above the chord root', () => {
-    expect(scaleTone(C, C_MAJOR, 0).pc).toBe(0)
-    expect(scaleTone(C, C_MAJOR, 1).pc).toBe(2)    // D
-    expect(scaleTone(F, C_MAJOR, 1).pc).toBe(7)    // G, the step above F in C major
+    expect(chordScaleTone(C, C_MAJOR, 0).pc).toBe(0)
+    expect(chordScaleTone(C, C_MAJOR, 1).pc).toBe(2)    // D
+    expect(chordScaleTone(F, C_MAJOR, 1).pc).toBe(7)    // G, the step above F in C major
+  })
+
+  it('lets the chord override the key on degrees it states itself', () => {
+    // A walking bass that contradicts its own chord is the bug this guards.
+    const A7 = chord([57, 61, 64, 67])
+    expect(A7.quality).toBe('dom7')
+    expect(chordScaleTone(A7, C_MAJOR, 2).pc).toBe(1)   // C sharp, not C natural
+    expect(chordScaleTone(A7, C_MAJOR, 6).pc).toBe(7)   // G, its own flat seventh
+
+    const C7 = chord([48, 52, 55, 58])
+    expect(chordScaleTone(C7, C_MAJOR, 6).pc).toBe(10)  // B flat, the blues inflection
+    expect(chordScaleTone(C7, C_MAJOR, 5).pc).toBe(9)   // A, which only the key can supply
+  })
+
+  it('still takes passing notes from the key', () => {
+    // Steps the chord says nothing about are the whole reason step exists.
+    expect(chordScaleTone(C, C_MAJOR, 5).pc).toBe(9)                       // A
+    expect(chordScaleTone(C, { root: 0, mode: 'minor' }, 5).pc).toBe(8)    // A flat
+    expect(chordScaleTone(C, C_MAJOR, 3).pc).toBe(5)                       // F
+  })
+
+  it('falls back to a major scale when the root is chromatic to the key', () => {
+    const Eb = chord([51, 55, 58])
+    expect(chordScaleTone(Eb, C_MAJOR, 1).pc).toBe(5)   // F, a major second above E flat
+    expect(chordScaleTone(Eb, C_MAJOR, 2).pc).toBe(7)   // G, from the chord itself
+  })
+
+  it('keeps a sixth chord from claiming the seventh step', () => {
+    const C6 = chord([48, 52, 55, 57])
+    expect(C6.quality).toBe('maj6')
+    expect(chordScaleTone(C6, C_MAJOR, 5).pc).toBe(9)   // A, the chord's sixth
+    expect(chordScaleTone(C6, C_MAJOR, 6).pc).toBe(11)  // B, from the key
   })
 
   it('keeps voicings inside the register band', () => {
@@ -257,6 +289,28 @@ describe('arranger', () => {
       expect(notes[i].onBeat).toBeGreaterThanOrEqual(notes[i - 1].onBeat)
     }
     for (const n of notes) expect(n.offBeat).toBeGreaterThan(n.onBeat)
+  })
+
+  it('gives the blues figure the flat seventh its chord has', () => {
+    const t = new ChordTimeline()
+    t.set(chord([48, 52, 55, 58]), 0)          // C7
+
+    // Only one of the two bass variants uses step 6, so pin each in turn —
+    // left to chance this assertion is vacuous half the time.
+    for (const [index, variant] of bluesShuffle.tracks[0].variants.entries()) {
+      const style = {
+        ...bluesShuffle,
+        tracks: [{ ...bluesShuffle.tracks[0], variants: [variant] }],
+      }
+      const bass = new Arranger()
+        .materialise(style, C_MAJOR, t, -1e-9, 8)
+        .filter((n) => n.role === 'bass')
+        .map((n) => n.note % 12)
+
+      expect(bass.length).toBeGreaterThan(0)
+      expect(bass, `variant ${index}`).not.toContain(11)   // never a natural seventh over C7
+      expect(bass.every((pc) => [0, 4, 7, 9, 10].includes(pc)), `variant ${index}`).toBe(true)
+    }
   })
 
   it('follows a chord change mid-pattern', () => {

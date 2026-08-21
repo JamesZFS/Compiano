@@ -1,7 +1,8 @@
 import { CC_SUSTAIN, controlChange, noteOff, noteOn } from '../midi/messages'
 import type { ChordSymbol } from '../theory/chords'
 import { detectChord } from '../theory/detect'
-import { snapToKey, type Key } from '../theory/scales'
+import type { MusicalContext } from '../state/context'
+import { snapToKey } from '../theory/scales'
 
 export type LocalMode = 'on' | 'off'
 
@@ -16,7 +17,6 @@ export interface KeyboardOptions {
   channel: number | null
   /** Notes below this are triggers; at or above it, the player's own. */
   splitPoint: number
-  key: Key
   localMode: LocalMode
   scaleLock: boolean
   /** In Local OFF, leave trigger-zone keys unsounded. */
@@ -58,6 +58,7 @@ export interface MidiOut {
  */
 export class KeyboardInput {
   options: KeyboardOptions
+  private context: MusicalContext
   private out: MidiOut
   private events: KeyboardEvents
 
@@ -77,9 +78,12 @@ export class KeyboardInput {
   private adoptedChannel: number | null = null
   private warnedChannels = new Set<number>()
 
-  constructor(out: MidiOut, options: KeyboardOptions, events: KeyboardEvents = {}) {
+  constructor(
+    out: MidiOut, options: KeyboardOptions, context: MusicalContext, events: KeyboardEvents = {},
+  ) {
     this.out = out
     this.options = options
+    this.context = context
     this.events = events
     this.adoptedChannel = options.channel
   }
@@ -154,7 +158,7 @@ export class KeyboardInput {
   }
 
   private echo(note: number, velocity: number) {
-    const sounded = this.options.scaleLock ? snapToKey(note, this.options.key) : note
+    const sounded = this.options.scaleLock ? snapToKey(note, this.context.key) : note
     const scaled = Math.max(1, Math.min(127, Math.round(velocity * this.options.echoVelocity)))
     this.echoed.set(note, sounded)
     this.out.send(noteOn(this.options.echoChannel, sounded, scaled))
@@ -167,7 +171,7 @@ export class KeyboardInput {
       this.gatherTimer = null
       const notes = [...this.triggerHeld]
       if (!notes.length) return
-      const chord = detectChord(notes, { key: this.options.key, previous: this.lastChord })
+      const chord = detectChord(notes, { key: this.context.key, previous: this.lastChord })
       if (!chord) return
       this.lastChord = chord
       // The hardest note in the gesture, not the average: brushing one note of

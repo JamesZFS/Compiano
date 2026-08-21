@@ -1,6 +1,6 @@
-import { chordPitchClasses, type ChordSymbol } from '../theory/chords'
+import { CHORD_TONES, chordPitchClasses, type ChordSymbol } from '../theory/chords'
 import { mod12, type PitchClass } from '../theory/notes'
-import { degreeOf, SCALE_STEPS, type Key } from '../theory/scales'
+import { degreeOf, MAJOR_STEPS, SCALE_STEPS, type Key } from '../theory/scales'
 
 /**
  * Lowest note at or above `low` with the given pitch class.
@@ -32,21 +32,36 @@ export function chordTone(chord: ChordSymbol, index: number): { pc: PitchClass; 
 }
 
 /**
- * A scale step above the chord root, for passing notes that are not chord
- * tones. Falls back to the chord's own tones when the root is chromatic to the
- * key and scale degrees are therefore undefined.
+ * Semitone offsets above the chord root for all seven scale steps.
+ *
+ * The scale is the key's, with the chord's own tones forced into the steps they
+ * occupy. Taking the whole scale from the key instead means every chord
+ * carrying a note outside it — every dominant seventh but V7, every secondary
+ * dominant — gets contradicted by its own bass line: a C7 walking up to a B
+ * natural, an A7 to a C natural against its own C sharp.
  */
-export function scaleTone(
+export function chordScale(chord: ChordSymbol, key: Key): number[] {
+  const rootDegree = degreeOf(chord.root, key)
+
+  // Start from the key, rotated to begin on the chord root. When the root is
+  // chromatic to the key, the key can say nothing about the steps above it.
+  const offsets = rootDegree === null
+    ? [...MAJOR_STEPS]
+    : Array.from({ length: 7 }, (_, d) =>
+      mod12(key.root + SCALE_STEPS[key.mode][(rootDegree + d) % 7] - chord.root))
+
+  // Then let the chord overwrite every step it states itself.
+  for (const [step, semitones] of CHORD_TONES[chord.quality]) offsets[step] = semitones
+
+  return offsets
+}
+
+export function chordScaleTone(
   chord: ChordSymbol, key: Key, step: number,
 ): { pc: PitchClass; octaves: number } {
-  const rootDegree = degreeOf(chord.root, key)
-  if (rootDegree === null) return chordTone(chord, step)
-  const steps = SCALE_STEPS[key.mode]
-  const target = rootDegree + step
-  const degree = ((target % 7) + 7) % 7
   return {
-    pc: mod12(key.root + steps[degree]),
-    octaves: Math.floor(target / 7),
+    pc: mod12(chord.root + chordScale(chord, key)[((step % 7) + 7) % 7]),
+    octaves: Math.floor(step / 7),
   }
 }
 
