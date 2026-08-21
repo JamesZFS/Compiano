@@ -542,7 +542,7 @@ pattern carry the dynamics.
 | 8 | All sound comes from the Casio; the app synthesises nothing, except an optional metronome click |
 | 9 | Input is filtered to one keyboard channel, because layering makes every key arrive on both ch.1 and ch.2 |
 | 10 | Styles are data, not code, so new ones cost a file and the player can author their own |
-| 11 | A development-only mock device (`?mock`) stands in for the piano, so the UI can be worked on without hardware |
+| 11 | A development-only mock device (`?mock`) stands in for the piano — computer keyboard for a keybed, Tone.js for speakers — so the whole chain can be exercised without hardware. It models Local Control, because that is the one instrument behaviour the app cannot drive |
 
 ---
 

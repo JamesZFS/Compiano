@@ -40,8 +40,44 @@ npm run build
 
 ### Without the piano
 
-`http://localhost:5173/?mock` swaps in a fake device so the UI can be worked on
-with no hardware attached. Development builds only. From the console:
+`http://localhost:5173/?mock` swaps in a fake Casio — a computer-keyboard
+keybed and Tone.js for speakers — so the whole chain runs with no hardware
+attached. Development builds only; production builds contain none of it, not
+even a lazy chunk.
+
+Open the **Mock** tab and press **Start audio** first. Browsers will not start
+audio without a click.
+
+**Keybed.** Laid out like a piano — white keys along a row, black keys in the
+gaps on the row above. Two blocks an octave apart:
+
+```
+lower   S D   G H J   L ;          upper   2 3   5 6 7   9 0
+       Z X C V B N M , . /                Q W E R T Y U I O P
+       C2          C3   E3                C3          C4   E4
+```
+
+So Z is C2, S is C♯2, X is D2, comma is C3; Q is C3, 2 is C♯3, I is C4.
+
+**Left Shift** raises an octave, **Right Shift** lowers one, **Space** is the
+damper pedal. The velocity slider sets how hard each press lands — useful for
+hearing the dynamics follow.
+
+Bindings are by `KeyboardEvent.code`, not `key`: with Shift held the browser
+reports `2` as `@` and `,` as `<`, so a key-based map quietly stops working
+for everything but the letters.
+
+**Local Control** on the Mock tab mirrors the instrument's own panel setting,
+the one the app cannot send. With it on, a key press sounds directly as well as
+transmitting; turn it off to rehearse the Local OFF workflow, including the
+doubled sound you get if you forget to.
+
+**Voices** are assigned per channel — sampled piano for your own notes, and
+distinct oscillators for bass, comping, arpeggio and pad. That is deliberately
+unlike the real instrument, where every part is one of ten pianos and telling
+them apart by ear is hard.
+
+From the console:
 
 ```js
 __mock.press([36, 40, 43])   // hold C major in the trigger zone

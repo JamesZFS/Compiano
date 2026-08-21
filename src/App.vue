@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import DevicePanel from './probe/DevicePanel.vue'
 import ProbeView from './probe/ProbeView.vue'
 import { useMidi } from './probe/useMidi'
@@ -7,7 +7,15 @@ import PlayView from './ui/PlayView.vue'
 import StatusBar from './ui/StatusBar.vue'
 
 const { hub, available } = useMidi()
-const tab = ref<'play' | 'probe' | 'devices'>('play')
+const tab = ref<'play' | 'probe' | 'devices' | 'mock'>('play')
+
+// The mock panel pulls in Tone.js, so the import sits behind a compile-time
+// constant — in a production build this is dead code and the chunk is never
+// emitted at all.
+const mockEnabled = import.meta.env.DEV && location.search.includes('mock')
+const MockPanel = import.meta.env.DEV
+  ? defineAsyncComponent(() => import('./mock/MockPanel.vue'))
+  : null
 
 onMounted(() => { hub.init() })
 </script>
@@ -19,6 +27,7 @@ onMounted(() => { hub.init() })
       <button :class="{ primary: tab === 'play' }" @click="tab = 'play'">Play</button>
       <button :class="{ primary: tab === 'devices' }" @click="tab = 'devices'">Devices</button>
       <button :class="{ primary: tab === 'probe' }" @click="tab = 'probe'">Probe</button>
+      <button v-if="mockEnabled" :class="{ primary: tab === 'mock' }" @click="tab = 'mock'">Mock</button>
     </nav>
   </header>
 
@@ -27,6 +36,7 @@ onMounted(() => { hub.init() })
   <StatusBar v-if="tab !== 'play' && available" />
 
   <PlayView v-if="tab === 'play'" />
+  <component :is="MockPanel" v-else-if="tab === 'mock' && MockPanel" />
   <ProbeView v-else-if="tab === 'probe'" />
   <template v-else>
     <DevicePanel />

@@ -145,3 +145,31 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 16px 0; }
   border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
 }
 .status-chord { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; }
+
+/* The mock keybed, drawn as a piano: black keys sit in the gaps above the white row. */
+.keymap { display: flex; flex-direction: column-reverse; gap: 18px; }
+.pianoblock { display: flex; gap: 10px; align-items: center; }
+.keyrow-label {
+  font-size: 12px; color: var(--muted); width: 34px; flex: 0 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.pianokeys { min-width: 0; overflow-x: auto; }
+.blackrow, .whiterow { display: flex; gap: 4px; }
+/* Half a key to the right, so each black lands between its neighbours. */
+.blackrow { margin: 0 0 4px 24px; }
+.blackslot { width: 44px; flex: 0 0 auto; }
+
+.keycap {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 1px;
+  width: 44px; padding: 5px 2px;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2);
+  transition: background 50ms linear, border-color 50ms linear;
+}
+.keycap.black { background: #0d0f14; }
+.keycap b { font-size: 13px; font-weight: 600; }
+.keycap i {
+  font-style: normal; font-size: 10px; color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.keycap.lit { background: var(--accent); border-color: var(--accent); }
+.keycap.lit b, .keycap.lit i { color: #0d1017; }
