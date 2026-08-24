@@ -6,6 +6,8 @@
  * player triggers. Materialising that into notes is the arranger's job.
  */
 
+import type { Extension } from './voicing'
+
 export type TrackRole = 'bass' | 'comp' | 'arp' | 'pad'
 
 export interface PatternEvent {
@@ -39,6 +41,12 @@ export interface PatternEvent {
   oct?: number
   /** Voice the whole chord as a block rather than a single note. */
   chord?: boolean
+  /**
+   * Spread a voiced chord's notes by this many beats each, lowest first — a
+   * rolled chord. Small values (0.02-0.05) read as an expressive roll rather
+   * than as an arpeggio.
+   */
+  roll?: number
 }
 
 export interface PatternTrack {
@@ -51,6 +59,12 @@ export interface PatternTrack {
   high: number
   /** 0-1 multiplier on every velocity in the track. */
   gain: number
+  /**
+   * Add a seventh, or a seventh and ninth, to chords this track voices — even
+   * when the player only stated a triad. Extensions follow the key, so the
+   * dominant gets a flat seventh and the tonic a major one.
+   */
+  extend?: Extension
   /**
    * Interchangeable phrasings. One is chosen per pattern cycle, avoiding an
    * immediate repeat when there is more than one — this is what stops two bars

@@ -14,6 +14,8 @@ export interface Settings {
   echoProgram: number
   /** How far accompaniment velocity follows the trigger's velocity, 0-1. */
   dynamicsDepth: number
+  /** How loud the accompaniment sits under the player, 0-1. */
+  companionVolume: number
   silentTriggers: boolean
   quantise: 'beat' | 'bar'
   mutedRoles: string[]
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   echoVelocity: 1.0,
   echoProgram: 0,     // GRAND PIANO STANDARD
   dynamicsDepth: 0.7,
+  companionVolume: 0.8,
   silentTriggers: true,
   quantise: 'beat',
   mutedRoles: [],

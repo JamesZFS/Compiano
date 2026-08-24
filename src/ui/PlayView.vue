@@ -155,6 +155,18 @@ const noteList = (notes: number[]) =>
 
       <hr class="sep" />
 
+      <label class="field">
+        <span>Companion volume: {{ Math.round(p.settings.companionVolume * 100) }}%</span>
+        <input type="range" min="0" max="1" step="0.02" :value="p.settings.companionVolume"
+               @input="p.update({ companionVolume: Number(($event.target as HTMLInputElement).value) })" />
+      </label>
+      <p class="hint">
+        How loud the accompaniment sits under your playing. Sent as channel volume, so it
+        changes the level without changing how hard the parts sound struck.
+      </p>
+
+      <hr class="sep" />
+
       <p class="hint" style="margin-top:0">Parts</p>
       <div class="row">
         <button v-for="role in roles" :key="role"

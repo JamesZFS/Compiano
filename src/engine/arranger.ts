@@ -2,7 +2,7 @@ import type { ChordSymbol } from '../theory/chords'
 import type { Key } from '../theory/scales'
 import type { ChordTimeline } from './chordTimeline'
 import { patternBeats, swungPosition, type PatternTrack, type Style } from './patterns'
-import { chordScaleTone, chordTone, voiceChord } from './voicing'
+import { chordScaleTone, chordTone, voiceChord, voicedPitchClasses } from './voicing'
 
 export interface ScheduledNote {
   channel: number
@@ -82,11 +82,17 @@ export class Arranger {
 
           if (event.chord) {
             const previous = this.lastVoicing.get(track.role) ?? null
-            const voicing = voiceChord(chord, track.low, track.high, previous)
+            const pcs = voicedPitchClasses(chord, key, track.extend)
+            const voicing = voiceChord(pcs, track.low, track.high, previous)
             this.lastVoicing.set(track.role, voicing)
-            for (const note of voicing) {
-              out.push({ channel: track.channel, note, velocity, onBeat: pos, offBeat, role: track.role })
-            }
+            voicing.forEach((note, i) => {
+              // A rolled chord spreads its notes but still lets go together.
+              const onBeat = pos + (event.roll ?? 0) * i
+              out.push({
+                channel: track.channel, note, velocity,
+                onBeat, offBeat: Math.max(offBeat, onBeat + 0.05), role: track.role,
+              })
+            })
           } else {
             out.push({
               channel: track.channel,

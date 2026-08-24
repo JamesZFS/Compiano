@@ -53,6 +53,14 @@ export class Engine {
   context: MusicalContext
   quantise: Quantise = 'beat'
   muted = new Set<TrackRole>()
+  /**
+   * How loud the accompaniment sits under the player, 0-1.
+   *
+   * Sent as MIDI Channel Volume rather than folded into note velocity: on a
+   * piano velocity is timbre as well as level, so scaling it would make a quiet
+   * accompaniment mellow and a loud one brittle instead of simply softer.
+   */
+  volume = 0.8
 
   private sink: MidiSink
   private timer: ReturnType<typeof setInterval> | null = null
@@ -100,6 +108,20 @@ export class Engine {
   setTempo(bpm: number) {
     this.clock.setTempo(bpm)
     this.emit()
+  }
+
+  setVolume(value: number) {
+    this.volume = Math.max(0, Math.min(1, value))
+    this.applyVolume()
+    this.emit()
+  }
+
+  /** Channel volume on the accompaniment parts only — never on the echo channel. */
+  private applyVolume() {
+    const level = Math.round(127 * this.volume)
+    for (const track of this.style.tracks) {
+      this.sink.send(controlChange(track.channel, CC_VOLUME, level))
+    }
   }
 
   toggleTrack(role: TrackRole) {
@@ -166,8 +188,8 @@ export class Engine {
   private applyProgramChanges() {
     for (const track of this.style.tracks) {
       this.sink.send(programChange(track.channel, track.program))
-      this.sink.send(controlChange(track.channel, CC_VOLUME, 100))
     }
+    this.applyVolume()
   }
 
   private tick() {

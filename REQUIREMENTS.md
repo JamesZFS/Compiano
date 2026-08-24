@@ -278,6 +278,21 @@ the accompaniment is level.
 Dynamics travel on the chord timeline alongside the chord itself, so a change
 takes effect at the same quantised boundary the harmony does.
 
+### 4.2d Balance
+
+A single **companion volume** sets how loud the whole accompaniment sits under
+the player. It is sent as MIDI Channel Volume on the accompaniment channels,
+not folded into note velocity: on a piano velocity is timbre as well as level,
+so scaling it would make a quiet accompaniment mellow and a loud one brittle
+rather than simply softer. It also leaves the dynamics of §4.2c intact, which
+share the velocity axis.
+
+Channel 1 is deliberately excluded — it carries the player's own notes back in
+Local OFF and has its own control.
+
+Relative balance *between* parts stays in the style data, as each track's
+`gain`, since it is a property of the arrangement rather than of the room.
+
 ### 4.3 Timing
 
 The **app owns tempo**. The player sets BPM and style; the groove starts on
@@ -307,6 +322,19 @@ pitches**, which is what lets one pattern serve every chord:
 }
 ```
 
+Two track and event options exist because the styles needed them:
+
+- **`extend`** — voice chords with a seventh, or a seventh and ninth, even when
+  the player only stated a triad. Jazz and gospel comping is not triads, and a
+  beginner should not have to finger a ninth to get one. Extensions come from
+  `chordScale`, so they follow the chord and the key: a G triad in C major is
+  extended to G7, not Gmaj7, and a chord that already states its seventh gains
+  nothing. A ninth drops the perfect fifth to stay four notes — but never an
+  altered fifth, which is the whole point of a diminished or augmented chord
+- **`roll`** — spread a voiced chord's notes by a few hundredths of a beat,
+  lowest first, releasing together. It is most of what makes gospel comping
+  sound played rather than stamped
+
 On top of the raw patterns:
 - **Voice leading** — comping voicings stay inside a register band and pick
   the inversion nearest the previous voicing. This is most of what separates
@@ -315,10 +343,21 @@ On top of the raw patterns:
 - **Variation** — weighted selection among pattern variants, plus fills at
   phrase boundaries, so two bars don't repeat identically forever
 
-Target styles: ballad, waltz, bossa, swing, blues shuffle, ambient/arpeggiated.
-**Ballad, swing and blues shuffle ship polished first** — swing and blues give
-the most forgiving harmonic ground to improvise over, and ballad sounds good
-immediately. The rest are added as data.
+Nine styles ship, ordered in the picker from gentlest to busiest:
+
+| | |
+|---|---|
+| Ambient Textures | sustained ninths, sparse deep bass, four bars |
+| Neo-Classical Minimalism | one repeating figure, single variant, low humanisation |
+| Slow Folk | fingerpicked broken chords over an alternating bass |
+| Ballad | slow and sustained, with a strings pad |
+| Pop Groove | block chords over root-and-fifth bass; comp and arp are alternatives |
+| Cool Jazz | soft ninths and long pauses, four bars |
+| Jazz Swing | walking bass, syncopated seventh comping, one lay-out variant |
+| Gospel Stride | rolling bass, rolled ninths on the backbeat, organ underneath |
+| Blues Shuffle | boogie bass figure and organ backbeat |
+
+Waltz and bossa from the original list are still unbuilt.
 
 ### 4.5 Channel map
 

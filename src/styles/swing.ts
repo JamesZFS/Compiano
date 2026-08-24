@@ -3,14 +3,18 @@ import type { Style } from '../engine/patterns'
 /**
  * Medium swing: walking bass and syncopated comping, no drums to lean on.
  *
+ * The comping is extended to sevenths, so a plain triad in the left hand still
+ * comes back as the harmony the style expects, and one variant is deliberately
+ * near-empty — a soloist needs bars that are not being talked over.
+ *
  * With no percussion available the groove has to come from articulation — the
  * bass walks in near-detached quarters, the comping lands off the beat and
  * stays short. Both matter more here than the notes do.
  */
 export const swing: Style = {
   id: 'swing',
-  name: 'Swing',
-  description: 'Walking bass and off-beat comping. Strong harmonic ground for soloing.',
+  name: 'Jazz Swing',
+  description: 'Walking bass and syncopated seventh comping, with room left for a soloist.',
   meter: [4, 4],
   bars: 2,
   defaultTempo: 132,
@@ -46,7 +50,7 @@ export const swing: Style = {
       ],
     },
     {
-      role: 'comp', channel: 4, program: 3, low: 52, high: 74, gain: 0.92,
+      role: 'comp', channel: 4, program: 3, low: 52, high: 74, gain: 0.92, extend: 'seventh',
       variants: [
         [
           { at: 1.5, dur: 0.3, vel: 0.52, chord: true },
@@ -65,6 +69,11 @@ export const swing: Style = {
           { at: 2.5, dur: 0.3, vel: 0.44, chord: true },
           { at: 5, dur: 0.4, vel: 0.50, chord: true },
           { at: 6.5, dur: 0.3, vel: 0.44, chord: true },
+        ],
+        // Lay out. Two chords in two bars, so the soloist has the floor.
+        [
+          { at: 1.5, dur: 0.4, vel: 0.46, chord: true },
+          { at: 6, dur: 0.6, vel: 0.42, chord: true },
         ],
       ],
     },

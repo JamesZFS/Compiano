@@ -85,6 +85,28 @@ __mock.release()
 __mock.sent                  // every message the app has sent back
 ```
 
+## Styles
+
+| | |
+|---|---|
+| Ambient Textures | sustained ninths over sparse deep bass |
+| Neo-Classical Minimalism | one repeating figure, deliberately unvarying |
+| Slow Folk | fingerpicked broken chords, alternating bass |
+| Ballad | slow and sustained, strings pad |
+| Pop Groove | block chords over root-and-fifth bass |
+| Cool Jazz | soft ninths, long pauses |
+| Jazz Swing | walking bass, syncopated seventh comping |
+| Gospel Stride | rolling bass, rolled ninths, organ |
+| Blues Shuffle | boogie bass, organ backbeat |
+
+Jazz, cool jazz, gospel and ambient voice sevenths or ninths even when you only
+play a triad — the extension follows the key, so the dominant gets a flat
+seventh and the tonic a major one.
+
+Each part can be muted independently, and **Companion volume** sets how loud the
+whole accompaniment sits under you. In Pop Groove the block chords and the
+arpeggio are alternatives rather than layers; mute one.
+
 ## Playing it
 
 1. Connect the piano, grant MIDI access, pick `CASIO USB-MIDI` for input and output.

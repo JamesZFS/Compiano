@@ -20,6 +20,7 @@ const context: MusicalContext = { key: settings.key }
 
 const engine = new Engine(hub, styleById(settings.styleId), context)
 engine.quantise = settings.quantise
+engine.volume = settings.companionVolume
 engine.clock.setTempo(settings.bpm)
 for (const role of settings.mutedRoles) engine.muted.add(role as TrackRole)
 
@@ -118,6 +119,7 @@ function update(patch: Partial<Settings>) {
     settings.bpm = style.defaultTempo
   }
   if (patch.bpm !== undefined) engine.setTempo(patch.bpm)
+  if (patch.companionVolume !== undefined) engine.setVolume(patch.companionVolume)
   if (patch.key !== undefined) context.key = patch.key
   if (patch.quantise !== undefined) engine.quantise = patch.quantise
   if (patch.splitPoint !== undefined) keyboard.options.splitPoint = patch.splitPoint

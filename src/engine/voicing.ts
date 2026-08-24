@@ -65,6 +65,40 @@ export function chordScaleTone(
   }
 }
 
+export type Extension = 'seventh' | 'ninth'
+
+/**
+ * The pitch classes a comping track should voice.
+ *
+ * The player states a triad; a jazz or gospel part wants the seventh and ninth
+ * anyway. Those come from `chordScale`, so they follow the chord and the key —
+ * a G triad in C major is extended to G7, not Gmaj7 — and a chord that already
+ * states its seventh gains nothing.
+ */
+export function voicedPitchClasses(
+  chord: ChordSymbol, key: Key, extend?: Extension,
+): PitchClass[] {
+  const base = chordPitchClasses(chord.root, chord.quality)
+  if (!extend) return base
+
+  const scale = chordScale(chord, key)
+  const seventh = mod12(chord.root + scale[6])
+  const withSeventh = base.includes(seventh) ? base : [...base, seventh]
+  if (extend === 'seventh') return withSeventh
+
+  // Triad plus seventh plus ninth is five notes, too thick for these registers.
+  // Drop the fifth, which carries the least — but only a perfect one: the
+  // altered fifth of a diminished or augmented chord is the whole point of it.
+  const ninth = mod12(chord.root + scale[1])
+  const perfectFifth = CHORD_TONES[chord.quality].some(([step, semis]) => step === 4 && semis === 7)
+    ? mod12(chord.root + 7)
+    : null
+  const trimmed = perfectFifth === null
+    ? withSeventh
+    : withSeventh.filter((pc) => pc !== perfectFifth)
+  return trimmed.includes(ninth) ? trimmed : [...trimmed, ninth]
+}
+
 /**
  * Choose an inversion and register for a block chord.
  *
@@ -74,9 +108,8 @@ export function chordScaleTone(
  * leaps back to root position.
  */
 export function voiceChord(
-  chord: ChordSymbol, low: number, high: number, previous: number[] | null,
+  pcs: PitchClass[], low: number, high: number, previous: number[] | null,
 ): number[] {
-  const pcs = chordPitchClasses(chord.root, chord.quality)
   const candidates: number[][] = []
 
   for (let inversion = 0; inversion < pcs.length; inversion++) {
@@ -95,7 +128,7 @@ export function voiceChord(
 
   if (!candidates.length) {
     // Band too narrow for this chord — state it as compactly as possible.
-    return [placePitchClass(chord.root, low, high, (low + high) / 2)]
+    return [placePitchClass(pcs[0], low, high, (low + high) / 2)]
   }
 
   const centre = (low + high) / 2
